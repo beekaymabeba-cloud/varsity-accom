@@ -1,11 +1,21 @@
-import NextAuth from "next-auth"
-import Google from "next-auth/providers/google"
+import NextAuth from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 
-export const { handlers, signIn, signOut, auth } = NextAuth({
+export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
-    Google({
-      clientId: process.env.AUTH_GOOGLE_ID,
-      clientSecret: process.env.AUTH_GOOGLE_SECRET,
-    }),
+    Credentials({
+      name: "Credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" }
+      },
+      async authorize(credentials) {
+        if (credentials?.email === "test@test.com" && credentials?.password === "password123") {
+          return { id: "1", name: "Test Student", email: "test@test.com" };
+        }
+        return null;
+      }
+    })
   ],
-})
+  secret: process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET,
+});
